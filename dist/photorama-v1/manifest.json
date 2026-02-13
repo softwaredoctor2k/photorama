@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Photorama",
+  "description": "Find and manage duplicate photos in Google Drive.",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "Photorama",
+    "default_popup": "src/popup.html"
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["identity", "storage"],
+  "host_permissions": ["https://www.googleapis.com/*"],
+  "oauth2": {
+    "client_id": "REPLACE_WITH_YOUR_CHROME_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/drive"]
+  }
+}

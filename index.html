@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photorama Web</title>
+    <link rel="stylesheet" href="./src/webapp.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>Photorama</h1>
+        <p>Find duplicate photos in Google Drive (exact + visual), review, move, and undo.</p>
+      </header>
+
+      <section class="card">
+        <h2>Setup</h2>
+        <p class="help">
+          Add your Google OAuth client in <code>/src/config.js</code> (copy from
+          <code>/src/config.example.js</code>), then click Initialize.
+        </p>
+        <div class="row gap">
+          <button id="initBtn">Initialize Google Auth</button>
+          <button id="signInBtn">Sign In</button>
+          <button id="signOutBtn" class="secondary">Sign Out</button>
+        </div>
+        <p id="authState">Not initialized.</p>
+      </section>
+
+      <section class="card">
+        <h2>Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-box"><div id="statFolders" class="stat-value">0</div><div class="stat-label">Folders</div></div>
+          <div class="stat-box"><div id="statImages" class="stat-value">0</div><div class="stat-label">Images</div></div>
+          <div class="stat-box"><div id="statGroups" class="stat-value">0</div><div class="stat-label">Groups</div></div>
+          <div class="stat-box"><div id="statSelected" class="stat-value">0</div><div class="stat-label">Selected</div></div>
+        </div>
+        <div class="progress-wrap">
+          <div id="progressText" class="progress-text">Idle</div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>1) Pick Folders</h2>
+        <div class="row gap">
+          <button id="loadRootBtn" class="secondary">Load My Drive Folders</button>
+          <button id="backBtn" class="secondary">Back</button>
+        </div>
+        <p id="browserPath">Current: My Drive</p>
+        <ul id="folderBrowser" class="list"></ul>
+        <h3>Selected (includes subfolders)</h3>
+        <ul id="selectedFolders" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>2) Scan</h2>
+        <label for="strictness">Visual mode</label>
+        <select id="strictness">
+          <option value="strict">Strict</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="aggressive">Aggressive</option>
+        </select>
+        <div class="row gap top">
+          <button id="scanBtn">Scan Selected Folders</button>
+          <button id="undoBtn" class="secondary">Undo Last Run</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Review</h2>
+        <p class="help">Nothing is selected by default for safety.</p>
+        <div class="row gap review-tools">
+          <input id="reviewSearch" type="text" placeholder="Filter by file name or path" />
+          <button id="selectVisibleBtn" class="secondary">Select Visible</button>
+          <button id="clearVisibleBtn" class="secondary">Clear Visible</button>
+        </div>
+        <div class="row gap review-tools">
+          <button id="expandAllBtn" class="secondary">Expand All</button>
+          <button id="collapseAllBtn" class="secondary">Collapse All</button>
+        </div>
+        <div id="reviewContainer"></div>
+        <button id="moveBtn" disabled>Move Selected Duplicates</button>
+      </section>
+
+      <section class="card">
+        <h2>Status</h2>
+        <pre id="statusLog" class="status"></pre>
+      </section>
+    </main>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script type="module" src="./src/webapp.js"></script>
+  </body>
+</html>

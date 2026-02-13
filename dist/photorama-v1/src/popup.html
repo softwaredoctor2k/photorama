@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photorama</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Photorama</h1>
+      <p class="subtitle">Google Drive photo duplicate cleaner</p>
+      <div class="stepper">
+        <span id="stepAuth" class="step active">1. Sign in</span>
+        <span id="stepPick" class="step">2. Pick folders</span>
+        <span id="stepReview" class="step">3. Review & move</span>
+      </div>
+
+      <section class="card">
+        <h2>Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="statFolders" class="stat-value">0</div>
+            <div class="stat-label">Folders</div>
+          </div>
+          <div class="stat-box">
+            <div id="statImages" class="stat-value">0</div>
+            <div class="stat-label">Images Scanned</div>
+          </div>
+          <div class="stat-box">
+            <div id="statGroups" class="stat-value">0</div>
+            <div class="stat-label">Duplicate Groups</div>
+          </div>
+          <div class="stat-box">
+            <div id="statSelected" class="stat-value">0</div>
+            <div class="stat-label">Selected to Move</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div id="progressText" class="progress-text">Idle</div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Interactive Guide</h2>
+        <p id="guideStepTitle" class="guide-title">Step 1: Sign in to Google Drive</p>
+        <p id="guideStepText" class="help">Use the button below to complete this step.</p>
+        <div class="row gap">
+          <button id="guideBackBtn" class="secondary">Back</button>
+          <button id="guideDoBtn">Do This Step</button>
+          <button id="guideNextBtn" class="secondary">Next</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>First-Run Setup Wizard</h2>
+        <p class="help">Complete these steps once. After successful sign-in, setup is done.</p>
+        <div class="wizard-block">
+          <p class="wizard-line"><strong>Extension ID:</strong> <code id="extIdValue">loading...</code></p>
+          <div class="row gap">
+            <button id="copyExtIdBtn" class="secondary">Copy Extension ID</button>
+          </div>
+        </div>
+        <ol class="help-list wizard-list">
+          <li>
+            Enable Google Drive API in your Google Cloud project.
+            <div class="row gap top">
+              <button id="openDriveApiBtn" class="secondary">Open Drive API Page</button>
+              <button id="markDriveApiBtn" class="secondary">Mark Done</button>
+            </div>
+          </li>
+          <li>
+            Create OAuth client for Chrome extension and use this Extension ID.
+            <div class="row gap top">
+              <button id="openCredsBtn" class="secondary">Open OAuth Credentials</button>
+              <button id="markOauthBtn" class="secondary">Mark Done</button>
+            </div>
+          </li>
+          <li>
+            Paste OAuth client ID in <code>manifest.json</code>, reload extension, then test sign-in.
+            <div class="row gap top">
+              <button id="testSigninBtn">Test Sign-In</button>
+            </div>
+          </li>
+        </ol>
+        <p id="wizardStatus" class="help"></p>
+      </section>
+
+      <section class="card">
+        <div class="row gap">
+          <button id="signInBtn">Sign In With Google</button>
+          <button id="signOutBtn" class="secondary">Sign Out</button>
+        </div>
+        <p id="authState">Not signed in.</p>
+      </section>
+
+      <section class="card">
+        <h2>1) Pick Folders</h2>
+        <div class="row gap">
+          <button id="loadRootBtn" class="secondary">Load My Drive Folders</button>
+          <button id="backBtn" class="secondary">Back</button>
+        </div>
+        <p id="browserPath">Current: My Drive</p>
+        <ul id="folderBrowser" class="list"></ul>
+        <h3>Selected (includes subfolders)</h3>
+        <ul id="selectedFolders" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>2) Scan Settings</h2>
+        <label for="strictness">Visual similarity mode</label>
+        <select id="strictness">
+          <option value="strict">Strict</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="aggressive">Aggressive</option>
+        </select>
+        <div class="row gap top">
+          <button id="scanBtn">Scan Selected Folders</button>
+          <button id="undoBtn" class="secondary">Undo Last Run</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Review Duplicates</h2>
+        <p class="help">No items are selected by default. Tick only files you want moved.</p>
+        <div class="row gap review-tools">
+          <input id="reviewSearch" type="text" placeholder="Filter by file name or path" />
+          <button id="selectVisibleBtn" class="secondary">Select Visible</button>
+          <button id="clearVisibleBtn" class="secondary">Clear Visible</button>
+        </div>
+        <div class="row gap review-tools">
+          <button id="expandAllBtn" class="secondary">Expand All</button>
+          <button id="collapseAllBtn" class="secondary">Collapse All</button>
+        </div>
+        <div id="reviewContainer"></div>
+        <button id="moveBtn" disabled>Move Selected Duplicates</button>
+      </section>
+
+      <section class="card">
+        <h2>Status</h2>
+        <pre id="statusLog" class="status"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Help</h2>
+        <details>
+          <summary>First-time setup</summary>
+          <ol class="help-list">
+            <li>Open <code>manifest.json</code> and set your Google OAuth client ID.</li>
+            <li>Enable Google Drive API in Google Cloud Console.</li>
+            <li>
+              Go to <code>chrome://extensions</code>, enable Developer mode, and load this folder as unpacked.
+            </li>
+            <li>Copy the extension ID and allow it in your OAuth client settings.</li>
+            <li>Reload the extension.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Run a duplicate scan</summary>
+          <ol class="help-list">
+            <li>Sign in with Google.</li>
+            <li>Load My Drive folders and select folders to scan.</li>
+            <li>Choose visual mode: Strict, Balanced, or Aggressive.</li>
+            <li>Click Scan Selected Folders.</li>
+            <li>Review results and tick only files you want moved.</li>
+            <li>Click Move Selected Duplicates.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Where files go and undo</summary>
+          <ol class="help-list">
+            <li>Moved files go to <code>Photorama Duplicates/&lt;timestamp&gt;</code> in My Drive.</li>
+            <li>Each run creates <code>dedupe-report.csv</code> with trace details.</li>
+            <li>Use Undo Last Run to restore files to original parents.</li>
+          </ol>
+        </details>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
