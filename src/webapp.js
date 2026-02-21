@@ -128,7 +128,8 @@ function signIn() {
     log("Click Initialize Google Auth first.");
     return;
   }
-  state.tokenClient.requestAccessToken({ prompt: "consent" });
+ state.tokenClient.requestAccessToken({ prompt: "select_account consent" });
+
 }
 
 function signOut() {

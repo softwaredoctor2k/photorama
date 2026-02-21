@@ -1,0 +1,312 @@
+:root {
+  color-scheme: light;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f3f5f9;
+}
+
+.app {
+  width: 420px;
+  max-height: 760px;
+  overflow: auto;
+  padding: 12px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+h3 {
+  font-size: 14px;
+}
+
+.subtitle {
+  color: #485068;
+  margin-bottom: 12px;
+}
+
+.stepper {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.step {
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1px solid #dce2ee;
+  background: #ffffff;
+  border-radius: 999px;
+  color: #556185;
+}
+
+.step.active {
+  border-color: #2f5ec1;
+  background: #eef4ff;
+  color: #0d2f7a;
+  font-weight: 600;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #dce2ee;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+}
+
+.gap {
+  gap: 8px;
+}
+
+.top {
+  margin-top: 8px;
+}
+
+button,
+select,
+input {
+  border: 1px solid #3f5ea8;
+  background: #26457f;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.secondary {
+  border-color: #8b96b3;
+  background: #eef1f7;
+  color: #1f2a44;
+}
+
+input {
+  background: #fff;
+  color: #1c2d52;
+  border-color: #bac4dd;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  max-height: 170px;
+  overflow: auto;
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+}
+
+.list li {
+  border-bottom: 1px solid #eef1f7;
+  padding: 6px;
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.folder-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.review-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.review-table th,
+.review-table td {
+  border: 1px solid #dce2ee;
+  padding: 5px;
+  vertical-align: top;
+}
+
+.review-header {
+  background: #f5f8ff;
+  margin: 10px 0 0;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.review-tools {
+  margin-bottom: 8px;
+}
+
+#reviewSearch {
+  flex: 1;
+}
+
+.group-card {
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.group-summary {
+  background: #f7f9ff;
+  padding: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.group-content {
+  padding: 8px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid #cfd6ea;
+}
+
+.tag.exact {
+  background: #edf6ff;
+  color: #104b87;
+}
+
+.tag.visual {
+  background: #fff4ec;
+  color: #8b4a14;
+}
+
+.conf {
+  font-weight: 600;
+}
+
+.conf.high {
+  color: #146640;
+}
+
+.conf.mid {
+  color: #8a6312;
+}
+
+.conf.low {
+  color: #9b2d2d;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-box {
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+  padding: 8px 6px;
+  background: #fbfcff;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #17336f;
+}
+
+.stat-label {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #4f5b79;
+}
+
+.progress-wrap {
+  margin-top: 10px;
+}
+
+.progress-text {
+  font-size: 11px;
+  color: #445172;
+  margin-bottom: 4px;
+}
+
+.progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e8edf8;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2f63ce, #1aa97f);
+  transition: width 0.2s ease;
+}
+
+.status {
+  margin: 0;
+  white-space: pre-wrap;
+  min-height: 80px;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12px;
+  color: #13213e;
+}
+
+.help {
+  font-size: 12px;
+  color: #4b546d;
+}
+
+.help-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 12px;
+  color: #2a3553;
+}
+
+.help-list li {
+  margin-bottom: 5px;
+}
+
+details {
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #fbfcff;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.meta {
+  color: #5a647f;
+  font-size: 11px;
+}
