@@ -6,6 +6,7 @@ import { AdminAccessPage } from "./pages/AdminAccessPage";
 import { CreateTournamentPage } from "./pages/CreateTournamentPage";
 import { FixturesPage } from "./pages/FixturesPage";
 import { HomePage } from "./pages/HomePage";
+import { InstallPage } from "./pages/InstallPage";
 import { ParentZonePage } from "./pages/ParentZonePage";
 import { PlayerDirectoryPage } from "./pages/PlayerDirectoryPage";
 import { PlayerStatsPage } from "./pages/PlayerStatsPage";
@@ -22,6 +23,7 @@ export default function App() {
       <AppShell>
         <Routes>
           <Route path="/" element={<AdminAccessPage />} />
+          <Route path="/install" element={<InstallPage />} />
           <Route
             path="/tournaments"
             element={

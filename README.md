@@ -25,6 +25,8 @@ MVP monorepo for running local badminton tournaments with tournament setup, regi
 - `npm run test:e2e`
 - `npm run db:migrate`
 - `npm run db:seed`
+- `npm run build --workspace apps/web`
+- `npm run preview --workspace apps/web`
 
 ## MVP Notes
 
@@ -41,3 +43,26 @@ MVP monorepo for running local badminton tournaments with tournament setup, regi
 ## OpenAPI
 
 Swagger UI is exposed by the API at `/docs`.
+
+## PWA
+
+- The web app is configured as an installable PWA via `vite-plugin-pwa`.
+- Build the web app from the web package to generate the service worker, manifest, and icons:
+  - `npm run build --workspace apps/web`
+- The production build is written to:
+  - `apps/web/dist`
+- iPhone install instructions are available in-app at:
+  - `/install`
+
+## Deploy To Vercel
+
+1. Push this repo to GitHub.
+2. In Vercel, import the repo.
+3. Set the project Root Directory to:
+   - `apps/web`
+4. Use these settings:
+   - Framework Preset: `Vite`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+5. Deploy and confirm the site loads over HTTPS.
+6. Deep-link refreshes are supported by the root [vercel.json](/Users/raam/Documents/New%20project/vercel.json) catch-all rewrite.
