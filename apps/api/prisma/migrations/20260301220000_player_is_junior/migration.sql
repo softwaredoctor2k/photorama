@@ -1,0 +1,2 @@
+ALTER TABLE "Player"
+ADD COLUMN "isJunior" BOOLEAN NOT NULL DEFAULT false;

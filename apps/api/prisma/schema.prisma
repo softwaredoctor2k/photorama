@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TournamentFormat {
+  ROUND_ROBIN_SINGLES
+  ROUND_ROBIN_DOUBLES
+  KNOCKOUT_SINGLES
+}
+
+enum MatchStatus {
+  SCHEDULED
+  COMPLETED
+  LOCKED
+}
+
+enum MatchStage {
+  LEAGUE
+  SEMI
+  FINAL
+  THIRD_PLACE
+}
+
+enum ScoringSide {
+  HOME
+  AWAY
+}
+
+enum RallyShotType {
+  SMASH
+  DROP
+  NET
+  CLEAR
+  DRIVE
+  LIFT
+  PUSH
+  OTHER
+}
+
+enum CourtZone {
+  FRONT_LEFT
+  FRONT_CENTER
+  FRONT_RIGHT
+  MID_LEFT
+  MID_CENTER
+  MID_RIGHT
+  BACK_LEFT
+  BACK_CENTER
+  BACK_RIGHT
+}
+
+enum Role {
+  PLATFORM_ADMIN
+  TOURNAMENT_ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+}
+
+enum AuditAction {
+  CREATE_TOURNAMENT
+  GENERATE_FIXTURES
+  ENTER_SCORE
+  OVERRIDE_SCORE
+}
+
+model Tournament {
+  id              String            @id @default(cuid())
+  name            String
+  managerName     String?
+  location        String
+  startDate       DateTime
+  endDate         DateTime
+  format          TournamentFormat
+  scoringRules    Json
+  courtCount      Int
+  matchDuration   Int
+  sessionMinutes  Int
+  daysOfWeek      String[]
+  startTime       String
+  endTime         String
+  randomSeed      String
+  adminPinHint    String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  players         Player[]
+  teams           Team[]
+  matches         Match[]
+  auditLogs       AuditLog[]
+  adminAssignments TournamentAdminAssignment[]
+}
+
+model User {
+  id                 String                      @id @default(cuid())
+  name               String
+  email              String                      @unique
+  passwordHash       String
+  role               Role
+  status             UserStatus                  @default(PENDING)
+  approvedAt         DateTime?
+  approvedByUserId   String?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  approvedBy         User?                       @relation("admin_approvals", fields: [approvedByUserId], references: [id])
+  approvedUsers      User[]                      @relation("admin_approvals")
+  assignments        TournamentAdminAssignment[]
+}
+
+model TournamentAdminAssignment {
+  id           String      @id @default(cuid())
+  userId       String
+  tournamentId String
+  createdAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tournament    Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tournamentId])
+}
+
+model Player {
+  id           String      @id @default(cuid())
+  tournamentId String
+  name         String
+  age          Int
+  isJunior     Boolean     @default(false)
+  shareStatsPublic Boolean @default(false)
+  skillLevel   String
+  phone        String
+  email        String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  tournament   Tournament  @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  teamSlots    TeamPlayer[]
+  homeMatches  Match[]     @relation("match_player_a")
+  awayMatches  Match[]     @relation("match_player_b")
+  byeMatches   Match[]     @relation("match_bye_player")
+  scoringRallies RallyEvent[] @relation("rally_scoring_player")
+  faultRallies   RallyEvent[] @relation("rally_fault_player")
+}
+
+model Team {
+  id           String       @id @default(cuid())
+  tournamentId String
+  name         String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  tournament   Tournament   @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  players      TeamPlayer[]
+  homeMatches  Match[]      @relation("match_team_a")
+  awayMatches  Match[]      @relation("match_team_b")
+}
+
+model TeamPlayer {
+  id       String  @id @default(cuid())
+  teamId    String
+  playerId  String
+  team      Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  player    Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, playerId])
+}
+
+model Match {
+  id              String      @id @default(cuid())
+  tournamentId    String
+  stage           MatchStage  @default(LEAGUE)
+  roundNumber     Int
+  slotIndex       Int
+  courtNumber     Int
+  scheduledAt     DateTime
+  homePlayerId    String?
+  awayPlayerId    String?
+  homeTeamId      String?
+  awayTeamId      String?
+  byePlayerId     String?
+  homeScore       Int?
+  awayScore       Int?
+  winnerRef       String?
+  isBye           Boolean     @default(false)
+  status          MatchStatus @default(SCHEDULED)
+  lockedAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  tournament      Tournament  @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  homePlayer      Player?     @relation("match_player_a", fields: [homePlayerId], references: [id])
+  awayPlayer      Player?     @relation("match_player_b", fields: [awayPlayerId], references: [id])
+  byePlayer       Player?     @relation("match_bye_player", fields: [byePlayerId], references: [id])
+  homeTeam        Team?       @relation("match_team_a", fields: [homeTeamId], references: [id])
+  awayTeam        Team?       @relation("match_team_b", fields: [awayTeamId], references: [id])
+  rallyEvents     RallyEvent[]
+}
+
+model RallyEvent {
+  id              String       @id @default(cuid())
+  matchId          String
+  sequenceNumber   Int
+  scoringSide      ScoringSide
+  scoringPlayerId  String?
+  faultSide        ScoringSide?
+  faultPlayerId    String?
+  shotType         RallyShotType
+  courtZone        CourtZone
+  note             String?
+  createdAt        DateTime     @default(now())
+  match            Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  scoringPlayer    Player?      @relation("rally_scoring_player", fields: [scoringPlayerId], references: [id])
+  faultPlayer      Player?      @relation("rally_fault_player", fields: [faultPlayerId], references: [id])
+
+  @@unique([matchId, sequenceNumber])
+}
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  tournamentId String
+  action       AuditAction
+  actor        String
+  payload      Json
+  createdAt    DateTime    @default(now())
+  tournament   Tournament  @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+}

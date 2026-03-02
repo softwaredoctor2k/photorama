@@ -1,0 +1,36 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Helvetica;}{\f1 Courier;}}
+\paperw12240\paperh15840\margl864\margr864\margt792\margb792
+\fs28\b Photorama App Summary\b0\fs20\line
+\fs18 Evidence source: README.md, index.html, src/webapp.js, src/config.example.js, src/config.js\line\line
+
+\fs22\b What it is\b0\fs20\line
+Photorama is a standalone browser web app that scans selected Google Drive folders (including subfolders) to detect duplicate photos. It combines exact-hash matching and visual similarity matching, then lets users review, move selected duplicates, generate a CSV report, and undo the last run.\line\line
+
+\fs22\b Who it's for\b0\fs20\line
+People who manage large Google Drive photo collections and need a review-first duplicate cleanup workflow.\line\line
+
+\fs22\b What it does\b0\fs20\line
+- Authenticates with Google OAuth in-browser and requests Drive scope (\f1 https://www.googleapis.com/auth/drive\f0).\line
+- Lets users browse My Drive folders, select one or more roots, and recursively include subfolders.\line
+- Builds exact duplicate groups using \f1 md5Checksum\f0 and keeps the oldest file by \f1 createdTime\f0.\line
+- Builds visual duplicate groups by computing dHash (9x8 canvas) and using strict, balanced, or aggressive thresholds.\line
+- Provides review UI with search, expand/collapse groups, select/clear visible, and confidence labels before move.\line
+- Moves selected duplicates to \f1 Photorama Duplicates/<timestamp-run-folder>\f0 and uploads \f1 dedupe-report.csv\f0.\line
+- Stores last-run metadata in \f1 localStorage\f0 and supports undo by moving files back to previous parents.\line\line
+
+\fs22\b How it works (repo-evidenced architecture)\b0\fs20\line
+- UI layer: \f1 index.html\f0 defines setup, dashboard, folder picker, scan controls, review table, and status log.\line
+- Client logic: \f1 src/webapp.js\f0 manages state, events, duplicate detection, review state, move, and undo.\line
+- Config layer: \f1 src/config.js\f0 re-exports \f1 src/config.example.js\f0, which contains the OAuth clientId template.\line
+- External services: Google Identity Services token client plus Google Drive REST API (\f1 /drive/v3/files\f0 and upload endpoint).\line
+- Data flow: OAuth token -> list folders/files -> compute exact/visual groups -> user selection -> move + CSV upload -> persist run history.\line
+- Dedicated backend service/database: Not found in repo.\line\line
+
+\fs22\b How to run (minimal)\b0\fs20\line
+1. Enable Google Drive API in Google Cloud Console.\line
+2. Create OAuth credentials for a Web application and add local origin (for example \f1 http://localhost:8080\f0).\line
+3. Set \f1 clientId\f0 in \f1 src/config.example.js\f0 (used by \f1 src/config.js\f0).\line
+4. From repo root run: \f1 python3 -m http.server 8080\f0.\line
+5. Open \f1 http://localhost:8080\f0, click Initialize Google Auth, then Sign In.\line
+}

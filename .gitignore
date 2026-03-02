@@ -1,2 +1,9 @@
+node_modules
+dist
 .DS_Store
-tmp/
+.env
+playwright-report
+test-results
+coverage
+.turbo
+apps/api/generated

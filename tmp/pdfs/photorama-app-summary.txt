@@ -1,0 +1,34 @@
+PHOTORAMA APP SUMMARY
+Evidence source: README.md, index.html, src/webapp.js, src/config.example.js, src/config.js
+
+What it is
+Photorama is a standalone browser web app that scans selected Google Drive folders (including subfolders)
+to detect duplicate photos. It combines exact-hash matching and visual similarity matching, then lets users
+review, move selected duplicates, generate a CSV report, and undo the last run.
+
+Who it's for
+People who manage large Google Drive photo collections and need a review-first duplicate cleanup workflow.
+
+What it does
+- Authenticates with Google OAuth in-browser and requests Drive scope: https://www.googleapis.com/auth/drive
+- Lets users browse My Drive folders, select one or more roots, and recursively include subfolders.
+- Builds exact duplicate groups using md5Checksum and keeps the oldest file by createdTime.
+- Builds visual duplicate groups by computing dHash (9x8 canvas) with strict, balanced, or aggressive mode.
+- Provides review UI with search, group expand/collapse, select/clear visible, and confidence labels.
+- Moves selected duplicates to Photorama Duplicates/<timestamp-run-folder> and uploads dedupe-report.csv.
+- Stores last-run metadata in localStorage and supports undo by moving files back to previous parents.
+
+How it works (repo-evidenced architecture)
+- UI layer: index.html defines setup, dashboard, folder picker, scan controls, review table, and status log.
+- Client logic: src/webapp.js manages state, events, duplicate detection, review state, move, and undo.
+- Config layer: src/config.js re-exports src/config.example.js, which contains the OAuth clientId template.
+- External services: Google Identity Services token client + Google Drive REST API (/drive/v3/files + upload).
+- Data flow: OAuth token -> list folders/files -> compute exact/visual groups -> user selection -> move + CSV upload -> persist run history.
+- Dedicated backend service/database: Not found in repo.
+
+How to run (minimal)
+1. Enable Google Drive API in Google Cloud Console.
+2. Create OAuth credentials for a Web application and add local origin (for example http://localhost:8080).
+3. Set clientId in src/config.example.js (used by src/config.js).
+4. From repo root run: python3 -m http.server 8080
+5. Open http://localhost:8080, click Initialize Google Auth, then Sign In.
